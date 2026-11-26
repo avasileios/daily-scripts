@@ -35,7 +35,10 @@ MSG=${MESSAGES[$((RANDOM % ${#MESSAGES[@]}))]}
 git add -A
 git -c user.name="Vasileios Antonopoulos" -c user.email="antvasileios@gmail.com" \
   commit -m "$MSG" > /dev/null 2>&1 || exit 1
-git push origin main > /dev/null 2>&1 || exit 1
+if ! git push origin main > /dev/null 2>>/root/daily-scripts-push.log; then
+  echo "daily-scripts: push failed - $(tail -1 /root/daily-scripts-push.log)"
+  exit 1
+fi
 
 # Notify on every push (deliver via cron → Telegram).
 echo "✅ Daily GitHub push: ${MSG}"
